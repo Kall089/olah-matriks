@@ -1,4 +1,4 @@
-const PARAM_SYMBOLS = ['r', 's', 't', 'u', 'v'];
+const PARAM_SYMBOLS = ['r', 's', 't', 'u', 'v', 'w'];
 
 // Memeriksa apakah ada baris kontradiksi (0 ... 0 | c) dengan c != 0.
 function hasInconsistentRow(mat, varCount) {

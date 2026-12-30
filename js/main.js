@@ -39,7 +39,7 @@ const TAB_META = {
   },
   spl: {
     title: 'Sistem Persamaan Linear',
-    desc: 'Selesaikan SPL hingga 4 persamaan dan 5 variabel dengan eliminasi Gauss-Jordan.',
+    desc: 'Selesaikan SPL hingga 5 persamaan dan 6 variabel dengan eliminasi Gauss-Jordan.',
     inputTitle: 'Matriks augmented [A | b]'
   }
 };
@@ -194,36 +194,36 @@ function renderSizeControls() {
   box.innerHTML = '';
 
   if (activeTab === 'rref') {
-    box.appendChild(createStepper('Baris', sizes.rrefRows, 1, 8, 'Baris', function (d) {
-      sizes.rrefRows = Math.min(8, Math.max(1, sizes.rrefRows + d));
+    box.appendChild(createStepper('Baris', sizes.rrefRows, 1, 6, 'Baris', function (d) {
+      sizes.rrefRows = Math.min(6, Math.max(1, sizes.rrefRows + d));
       renderSizeControls();
       syncMatrixViews();
     }));
-    box.appendChild(createStepper('Kolom', sizes.rrefCols, 1, 8, 'Kolom', function (d) {
-      sizes.rrefCols = Math.min(8, Math.max(1, sizes.rrefCols + d));
+    box.appendChild(createStepper('Kolom', sizes.rrefCols, 1, 6, 'Kolom', function (d) {
+      sizes.rrefCols = Math.min(6, Math.max(1, sizes.rrefCols + d));
       renderSizeControls();
       syncMatrixViews();
     }));
   } else if (activeTab === 'det') {
-    box.appendChild(createStepper('Ordo', sizes.detOrder, 1, 8, 'Ordo', function (d) {
-      sizes.detOrder = Math.min(8, Math.max(1, sizes.detOrder + d));
+    box.appendChild(createStepper('Ordo', sizes.detOrder, 1, 6, 'Ordo', function (d) {
+      sizes.detOrder = Math.min(6, Math.max(1, sizes.detOrder + d));
       renderSizeControls();
       syncMatrixViews();
     }));
   } else if (activeTab === 'inv') {
-    box.appendChild(createStepper('Ordo', sizes.invOrder, 1, 8, 'Ordo', function (d) {
-      sizes.invOrder = Math.min(8, Math.max(1, sizes.invOrder + d));
+    box.appendChild(createStepper('Ordo', sizes.invOrder, 1, 6, 'Ordo', function (d) {
+      sizes.invOrder = Math.min(6, Math.max(1, sizes.invOrder + d));
       renderSizeControls();
       syncMatrixViews();
     }));
   } else {
-    box.appendChild(createStepper('Persamaan', sizes.splEqs, 1, 4, 'Persamaan', function (d) {
-      sizes.splEqs = Math.min(4, Math.max(1, sizes.splEqs + d));
+    box.appendChild(createStepper('Persamaan', sizes.splEqs, 1, 5, 'Persamaan', function (d) {
+      sizes.splEqs = Math.min(5, Math.max(1, sizes.splEqs + d));
       renderSizeControls();
       syncMatrixViews();
     }));
-    box.appendChild(createStepper('Variabel', sizes.splVars, 1, 5, 'Variabel', function (d) {
-      sizes.splVars = Math.min(5, Math.max(1, sizes.splVars + d));
+    box.appendChild(createStepper('Variabel', sizes.splVars, 1, 6, 'Variabel', function (d) {
+      sizes.splVars = Math.min(6, Math.max(1, sizes.splVars + d));
       renderSizeControls();
       syncMatrixViews();
     }));
@@ -657,7 +657,7 @@ function generateNonSingularSample(n) {
 
 // Membuat contoh SPL konsisten mengikuti jumlah persamaan dan variabel.
 function generateSplSample(eqs, vars) {
-  let sol = [1, 2, -1, 3, -2];
+  let sol = [1, 2, -1, 3, -2, 1];
   let out = [];
   for (let i = 0; i < eqs; i++) {
     let line = [];
