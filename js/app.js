@@ -619,53 +619,145 @@ function switchOp(op) {
   render();
 }
 
-// Menyesuaikan ukuran dan isi contoh sesuai modul dan operasi yang sedang aktif.
+// Membuat matriks contoh sederhana berukuran baris x kolom.
+function makeExampleMatrix(rows, cols, offset) {
+  let M = [];
+  for (let i = 0; i < rows; i++) {
+    let row = [];
+    for (let j = 0; j < cols; j++) {
+      let val = ((i * 3 + j * 2 + offset) % 7) - 2;
+      if (val === 0 && i === j) {
+        val = 1;
+      }
+      row.push(String(val));
+    }
+    M.push(row);
+  }
+  return M;
+}
+
+// Membuat matriks persegi tak singular (diagonal dominan) untuk determinan dan invers.
+function makeInvertibleExample(n) {
+  let M = [];
+  for (let i = 0; i < n; i++) {
+    let row = [];
+    for (let j = 0; j < n; j++) {
+      if (i === j) {
+        row.push('2');
+      } else if (Math.abs(i - j) === 1) {
+        row.push('-1');
+      } else {
+        row.push('0');
+      }
+    }
+    M.push(row);
+  }
+  return M;
+}
+
+// Membuat contoh SPL konsisten sesuai jumlah persamaan dan variabel.
+function makeSplExample(eqs, vars) {
+  let target = [1, 2, -1, 3, -2];
+  let M = [];
+  for (let i = 0; i < eqs; i++) {
+    let row = [];
+    let rhs = 0;
+    for (let j = 0; j < vars; j++) {
+      let coef;
+      if (i === j) {
+        coef = 2;
+      } else if (Math.abs(i - j) === 1) {
+        coef = -1;
+      } else {
+        coef = ((i + j) % 2 === 0) ? 1 : 0;
+      }
+      row.push(String(coef));
+      rhs = rhs + coef * target[j];
+    }
+    row.push(String(rhs));
+    M.push(row);
+  }
+  return M;
+}
+
+// Menyesuaikan isi contoh dengan ukuran matriks dan operasi yang sedang dipilih.
 function fillExample() {
   if (currentModule === 'ops') {
     if (currentOp === 'add') {
-      dims.opsARows = 2;
-      dims.opsACols = 2;
-      dims.opsBRows = 2;
-      dims.opsBCols = 2;
+      dims.opsBRows = dims.opsARows;
+      dims.opsBCols = dims.opsACols;
       buildControls();
-      refreshGrids(EXAMPLES.opsAddA, EXAMPLES.opsAddB);
+      if (dims.opsARows === 2 && dims.opsACols === 2) {
+        refreshGrids(EXAMPLES.opsAddA, EXAMPLES.opsAddB);
+      } else {
+        refreshGrids(
+          makeExampleMatrix(dims.opsARows, dims.opsACols, 1),
+          makeExampleMatrix(dims.opsBRows, dims.opsBCols, 4)
+        );
+      }
     } else if (currentOp === 'sub') {
-      dims.opsARows = 2;
-      dims.opsACols = 2;
-      dims.opsBRows = 2;
-      dims.opsBCols = 2;
+      dims.opsBRows = dims.opsARows;
+      dims.opsBCols = dims.opsACols;
       buildControls();
-      refreshGrids(EXAMPLES.opsSubA, EXAMPLES.opsSubB);
+      if (dims.opsARows === 2 && dims.opsACols === 2) {
+        refreshGrids(EXAMPLES.opsSubA, EXAMPLES.opsSubB);
+      } else {
+        refreshGrids(
+          makeExampleMatrix(dims.opsARows, dims.opsACols, 3),
+          makeExampleMatrix(dims.opsBRows, dims.opsBCols, 1)
+        );
+      }
     } else if (currentOp === 'mul') {
-      dims.opsARows = 2;
-      dims.opsACols = 3;
-      dims.opsBRows = 3;
-      dims.opsBCols = 2;
+      dims.opsBRows = dims.opsACols;
       buildControls();
-      refreshGrids(EXAMPLES.opsMulA, EXAMPLES.opsMulB);
+      if (dims.opsARows === 2 && dims.opsACols === 3 && dims.opsBCols === 2) {
+        refreshGrids(EXAMPLES.opsMulA, EXAMPLES.opsMulB);
+      } else {
+        refreshGrids(
+          makeExampleMatrix(dims.opsARows, dims.opsACols, 2),
+          makeExampleMatrix(dims.opsBRows, dims.opsBCols, 5)
+        );
+      }
     } else {
-      dims.opsARows = 2;
-      dims.opsACols = 3;
       buildControls();
-      refreshGrids(EXAMPLES.opsTransA);
+      if (dims.opsARows === 2 && dims.opsACols === 3) {
+        refreshGrids(EXAMPLES.opsTransA);
+      } else {
+        refreshGrids(makeExampleMatrix(dims.opsARows, dims.opsACols, 2));
+      }
     }
     return;
   }
 
-  let data = EXAMPLES[currentModule];
   if (currentModule === 'rref') {
-    dims.rrefRows = 3;
-    dims.rrefCols = 4;
+    if (dims.rrefRows === 3 && dims.rrefCols === 4) {
+      refreshGrids(EXAMPLES.rref);
+    } else {
+      let data = makeExampleMatrix(dims.rrefRows, dims.rrefCols, 1);
+      if (dims.rrefRows >= 2 && dims.rrefCols >= 2) {
+        data[0][0] = '0';
+      }
+      refreshGrids(data);
+    }
   } else if (currentModule === 'det') {
-    dims.detOrder = 3;
+    if (dims.detOrder === 3) {
+      refreshGrids(EXAMPLES.det);
+    } else {
+      refreshGrids(makeInvertibleExample(dims.detOrder));
+    }
   } else if (currentModule === 'inv') {
-    dims.invOrder = 3;
+    if (dims.invOrder === 3) {
+      refreshGrids(EXAMPLES.inv);
+    } else {
+      refreshGrids(makeInvertibleExample(dims.invOrder));
+    }
   } else {
-    dims.splEqs = 3;
-    dims.splVars = 3;
+    if (dims.splEqs === 3 && dims.splVars === 3) {
+      refreshGrids(EXAMPLES.spl);
+    } else {
+      refreshGrids(makeSplExample(dims.splEqs, dims.splVars));
+    }
   }
-  buildControls();
-  refreshGrids(data);
 }
 
 function resetGrid() {
