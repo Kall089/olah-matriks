@@ -2,11 +2,36 @@ let currentModule = 'rref';
 let stepFormat = 'fraction';
 let lastResult = null;
 
-const MODULE_TITLES = {
-  rref: 'Reduksi matriks (MEBT)',
-  det: 'Determinan',
-  inv: 'Invers matriks',
-  spl: 'Sistem persamaan linear'
+let dims = {
+  rrefRows: 3,
+  rrefCols: 4,
+  detOrder: 3,
+  invOrder: 3,
+  splEqs: 3,
+  splVars: 3
+};
+
+const MODULE_INFO = {
+  rref: {
+    title: 'Reduksi Matriks (MEBT)',
+    desc: 'Reduksi matriks menggunakan Operasi Baris Elementer hingga menjadi bentuk eselon baris tereduksi.',
+    inputTitle: 'Matriks'
+  },
+  det: {
+    title: 'Determinan',
+    desc: 'Hitung determinan matriks persegi menggunakan eliminasi Gauss ke bentuk segitiga atas.',
+    inputTitle: 'Matriks A'
+  },
+  inv: {
+    title: 'Invers Matriks',
+    desc: 'Cari invers matriks persegi dengan mereduksi matriks augmented [A | I] menggunakan Gauss-Jordan.',
+    inputTitle: 'Matriks A'
+  },
+  spl: {
+    title: 'Sistem Persamaan Linear',
+    desc: 'Selesaikan SPL hingga 4 persamaan dan 5 variabel dengan eliminasi Gauss-Jordan.',
+    inputTitle: 'Matriks augmented [A | b]'
+  }
 };
 
 const EXAMPLES = {
@@ -36,92 +61,106 @@ function getElement(id) {
   return document.getElementById(id);
 }
 
-function makeSelect(id, labelText, min, max, value, onChange) {
-  let group = document.createElement('label');
-  group.className = 'control-group';
-  group.htmlFor = id;
-  group.appendChild(document.createTextNode(labelText + ' '));
-
-  let select = document.createElement('select');
-  select.id = id;
-  for (let i = min; i <= max; i++) {
-    let opt = document.createElement('option');
-    opt.value = String(i);
-    opt.textContent = String(i);
-    if (i === value) {
-      opt.selected = true;
-    }
-    select.appendChild(opt);
+function getCurrentSize() {
+  if (currentModule === 'rref') {
+    return { rows: dims.rrefRows, cols: dims.rrefCols, aug: false };
   }
-  select.onchange = onChange;
-  group.appendChild(select);
-  return group;
+  if (currentModule === 'det') {
+    return { rows: dims.detOrder, cols: dims.detOrder, aug: false };
+  }
+  if (currentModule === 'inv') {
+    return { rows: dims.invOrder, cols: dims.invOrder, aug: false };
+  }
+  return { rows: dims.splEqs, cols: dims.splVars + 1, aug: true };
 }
 
-function makeFormatSelect() {
-  let group = document.createElement('label');
-  group.className = 'control-group';
-  group.htmlFor = 'sel-format';
-  group.appendChild(document.createTextNode('Format langkah '));
+function makeStepper(labelText, value, min, max, onStep) {
+  let group = document.createElement('div');
+  group.className = 'stepper-group';
 
-  let select = document.createElement('select');
-  select.id = 'sel-format';
+  let label = document.createElement('span');
+  label.textContent = labelText;
 
-  let optFrac = document.createElement('option');
-  optFrac.value = 'fraction';
-  optFrac.textContent = 'Pecahan';
-  optFrac.selected = stepFormat === 'fraction';
-
-  let optDec = document.createElement('option');
-  optDec.value = 'decimal';
-  optDec.textContent = 'Desimal';
-  optDec.selected = stepFormat === 'decimal';
-
-  select.appendChild(optFrac);
-  select.appendChild(optDec);
-  select.onchange = function () {
-    stepFormat = select.value;
-    if (lastResult) {
-      render();
-    }
+  let btnMinus = document.createElement('button');
+  btnMinus.type = 'button';
+  btnMinus.className = 'stepper-btn';
+  btnMinus.textContent = '−';
+  btnMinus.disabled = value <= min;
+  btnMinus.setAttribute('aria-label', 'Kurangi ' + labelText);
+  btnMinus.onclick = function () {
+    onStep(-1);
   };
-  group.appendChild(select);
+
+  let val = document.createElement('span');
+  val.className = 'stepper-val';
+  val.textContent = String(value);
+
+  let btnPlus = document.createElement('button');
+  btnPlus.type = 'button';
+  btnPlus.className = 'stepper-btn';
+  btnPlus.textContent = '+';
+  btnPlus.disabled = value >= max;
+  btnPlus.setAttribute('aria-label', 'Tambah ' + labelText);
+  btnPlus.onclick = function () {
+    onStep(1);
+  };
+
+  group.appendChild(label);
+  group.appendChild(btnMinus);
+  group.appendChild(val);
+  group.appendChild(btnPlus);
   return group;
 }
 
-// Membuat kontrol ukuran matriks dan format angka sesuai modul aktif.
+// Membuat kontrol ukuran matriks (- / +) sesuai modul aktif.
 function buildControls() {
   let box = getElement('controls');
   box.innerHTML = '';
 
   if (currentModule === 'rref') {
-    box.appendChild(makeSelect('sel-rows', 'Baris', 1, 8, 3, function () {
-      buildGrid(Number(getElement('sel-rows').value), Number(getElement('sel-cols').value), false);
+    box.appendChild(makeStepper('Baris', dims.rrefRows, 1, 8, function (d) {
+      dims.rrefRows = Math.min(8, Math.max(1, dims.rrefRows + d));
+      buildControls();
+      buildGrid(dims.rrefRows, dims.rrefCols, false);
     }));
-    box.appendChild(makeSelect('sel-cols', 'Kolom', 1, 8, 4, function () {
-      buildGrid(Number(getElement('sel-rows').value), Number(getElement('sel-cols').value), false);
+    box.appendChild(makeStepper('Kolom', dims.rrefCols, 1, 8, function (d) {
+      dims.rrefCols = Math.min(8, Math.max(1, dims.rrefCols + d));
+      buildControls();
+      buildGrid(dims.rrefRows, dims.rrefCols, false);
     }));
-  } else if (currentModule === 'det' || currentModule === 'inv') {
-    box.appendChild(makeSelect('sel-order', 'Ordo', 1, 8, 3, function () {
-      let n = Number(getElement('sel-order').value);
-      buildGrid(n, n, false);
+  } else if (currentModule === 'det') {
+    box.appendChild(makeStepper('Ordo', dims.detOrder, 1, 8, function (d) {
+      dims.detOrder = Math.min(8, Math.max(1, dims.detOrder + d));
+      buildControls();
+      buildGrid(dims.detOrder, dims.detOrder, false);
+    }));
+  } else if (currentModule === 'inv') {
+    box.appendChild(makeStepper('Ordo', dims.invOrder, 1, 8, function (d) {
+      dims.invOrder = Math.min(8, Math.max(1, dims.invOrder + d));
+      buildControls();
+      buildGrid(dims.invOrder, dims.invOrder, false);
     }));
   } else {
-    box.appendChild(makeSelect('sel-eqs', 'Persamaan', 1, 4, 3, function () {
-      buildGrid(Number(getElement('sel-eqs').value), Number(getElement('sel-vars').value) + 1, true);
+    box.appendChild(makeStepper('Persamaan', dims.splEqs, 1, 4, function (d) {
+      dims.splEqs = Math.min(4, Math.max(1, dims.splEqs + d));
+      buildControls();
+      buildGrid(dims.splEqs, dims.splVars + 1, true);
     }));
-    box.appendChild(makeSelect('sel-vars', 'Variabel', 1, 5, 3, function () {
-      buildGrid(Number(getElement('sel-eqs').value), Number(getElement('sel-vars').value) + 1, true);
+    box.appendChild(makeStepper('Variabel', dims.splVars, 1, 5, function (d) {
+      dims.splVars = Math.min(5, Math.max(1, dims.splVars + d));
+      buildControls();
+      buildGrid(dims.splEqs, dims.splVars + 1, true);
     }));
   }
-
-  box.appendChild(makeFormatSelect());
 }
 
 // Membuat kotak input matriks sesuai ukuran, dengan nilai awal 0.
 function buildGrid(rows, cols, isAugmented, data) {
+  let labels = getElement('row-labels');
   let grid = getElement('matrix-grid');
+  labels.innerHTML = '';
   grid.innerHTML = '';
+
   grid.dataset.rows = String(rows);
   grid.dataset.cols = String(cols);
   grid.dataset.aug = isAugmented ? '1' : '0';
@@ -133,6 +172,11 @@ function buildGrid(rows, cols, isAugmented, data) {
   }
 
   for (let i = 0; i < rows; i++) {
+    let rLabel = document.createElement('span');
+    rLabel.className = 'row-label';
+    rLabel.textContent = 'R' + (i + 1);
+    labels.appendChild(rLabel);
+
     for (let j = 0; j < cols; j++) {
       let isColB = isAugmented && j === cols - 1;
       if (isColB) {
@@ -373,52 +417,66 @@ function render() {
 function switchModule(mod) {
   currentModule = mod;
   lastResult = null;
-  getElement('module-title').textContent = MODULE_TITLES[mod];
 
-  let tabs = document.querySelectorAll('.tab-card');
-  for (let i = 0; i < tabs.length; i++) {
-    tabs[i].classList.toggle('is-active', tabs[i].dataset.module === mod);
+  let info = MODULE_INFO[mod];
+  getElement('module-title').textContent = info.title;
+  getElement('module-desc').textContent = info.desc;
+  getElement('input-title').textContent = info.inputTitle;
+
+  let navs = document.querySelectorAll('.nav-item');
+  for (let i = 0; i < navs.length; i++) {
+    navs[i].classList.toggle('is-active', navs[i].dataset.module === mod);
   }
 
   buildControls();
-  if (mod === 'rref') {
-    buildGrid(3, 4, false);
-  } else if (mod === 'det' || mod === 'inv') {
-    buildGrid(3, 3, false);
-  } else {
-    buildGrid(3, 4, true);
-  }
+  let size = getCurrentSize();
+  buildGrid(size.rows, size.cols, size.aug);
   render();
 }
 
 function fillExample() {
   let data = EXAMPLES[currentModule];
   if (currentModule === 'rref') {
-    getElement('sel-rows').value = '3';
-    getElement('sel-cols').value = '4';
-    buildGrid(3, 4, false, data);
-  } else if (currentModule === 'det' || currentModule === 'inv') {
-    getElement('sel-order').value = '3';
-    buildGrid(3, 3, false, data);
+    dims.rrefRows = 3;
+    dims.rrefCols = 4;
+  } else if (currentModule === 'det') {
+    dims.detOrder = 3;
+  } else if (currentModule === 'inv') {
+    dims.invOrder = 3;
   } else {
-    getElement('sel-eqs').value = '3';
-    getElement('sel-vars').value = '3';
-    buildGrid(3, 4, true, data);
+    dims.splEqs = 3;
+    dims.splVars = 3;
   }
+  buildControls();
+  let size = getCurrentSize();
+  buildGrid(size.rows, size.cols, size.aug, data);
 }
 
 function resetGrid() {
-  let grid = getElement('matrix-grid');
-  buildGrid(Number(grid.dataset.rows), Number(grid.dataset.cols), grid.dataset.aug === '1');
+  let size = getCurrentSize();
+  buildGrid(size.rows, size.cols, size.aug);
   lastResult = null;
   render();
 }
 
 function init() {
-  let tabs = document.querySelectorAll('.tab-card');
-  for (let i = 0; i < tabs.length; i++) {
-    tabs[i].onclick = function () {
+  let navs = document.querySelectorAll('.nav-item');
+  for (let i = 0; i < navs.length; i++) {
+    navs[i].onclick = function () {
       switchModule(this.dataset.module);
+    };
+  }
+
+  let fmtBtns = document.querySelectorAll('.format-btn');
+  for (let i = 0; i < fmtBtns.length; i++) {
+    fmtBtns[i].onclick = function () {
+      stepFormat = this.dataset.format;
+      for (let j = 0; j < fmtBtns.length; j++) {
+        fmtBtns[j].classList.toggle('is-active', fmtBtns[j] === this);
+      }
+      if (lastResult) {
+        render();
+      }
     };
   }
 
