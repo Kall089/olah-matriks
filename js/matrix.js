@@ -210,3 +210,21 @@ function multiplyMatrices(A, B) {
   }
   return C;
 }
+
+// Format notasi OBE seperti -3R1, (1/2)R2, atau R1.
+function formatCoefRow(k, rowIndex) {
+  let nama = 'R' + (rowIndex + 1);
+  let negatif = k.n < 0;
+  let absN = Math.abs(k.n);
+
+  if (absN === k.d) {
+    return (negatif ? '-' : '') + nama;
+  }
+
+  let tanda = negatif ? '-' : '';
+  if (k.d === 1) {
+    return tanda + absN + nama;
+  }
+
+  return tanda + '(' + absN + '/' + k.d + ')' + nama;
+}

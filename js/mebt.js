@@ -16,14 +16,14 @@ function calculateMEBT(A, pivotLimit = A[0].length) {
     // Langkah 1: tukar baris jika perlu.
     if (p !== r) {
       swapRows(M, r, p);
-      saveStep(steps, 'B' + (r + 1) + ' ↔ B' + (p + 1), M, r, c);
+      saveStep(steps, 'R' + (r + 1) + ' ↔ R' + (p + 1), M, r, c);
     }
 
     // Langkah 2: jadikan pivot bernilai 1.
     if (!isOne(M[r][c])) {
       let k = div(frac(1), M[r][c]);
       multiplyRow(M, r, k);
-      saveStep(steps, 'B' + (r + 1) + ' ← (' + toFraction(k) + ') × B' + (r + 1), M, r, c);
+      saveStep(steps, formatCoefRow(k, r), M, r, c);
     }
 
     // Langkah 3: nolkan elemen lain di kolom pivot.
@@ -34,13 +34,7 @@ function calculateMEBT(A, pivotLimit = A[0].length) {
 
       let k = neg(M[i][c]);
       addMultipleRow(M, i, r, k);
-      saveStep(
-        steps,
-        'B' + (i + 1) + ' ← B' + (i + 1) + ' + (' + toFraction(k) + ') × B' + (r + 1),
-        M,
-        i,
-        c
-      );
+      saveStep(steps, formatCoefRow(k, r) + ' + R' + (i + 1), M, i, c);
     }
 
     pivots.push(c);
