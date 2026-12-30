@@ -166,24 +166,24 @@ function renderSizeControls() {
     boxA.innerHTML = '';
     boxB.innerHTML = '';
 
-    boxA.appendChild(createStepper('Baris', sizes.opsARows, 1, 6, 'Baris A', function (d) {
-      sizes.opsARows = Math.min(6, Math.max(1, sizes.opsARows + d));
+    boxA.appendChild(createStepper('Baris', sizes.opsARows, 1, 9, 'Baris A', function (d) {
+      sizes.opsARows = Math.min(9, Math.max(1, sizes.opsARows + d));
       renderSizeControls();
       renderMatrixInputs('row-labels-a', 'matrix-grid-a', sizes.opsARows, sizes.opsACols, false, null, 'Matriks A');
     }));
-    boxA.appendChild(createStepper('Kolom', sizes.opsACols, 1, 6, 'Kolom A', function (d) {
-      sizes.opsACols = Math.min(6, Math.max(1, sizes.opsACols + d));
+    boxA.appendChild(createStepper('Kolom', sizes.opsACols, 1, 9, 'Kolom A', function (d) {
+      sizes.opsACols = Math.min(9, Math.max(1, sizes.opsACols + d));
       renderSizeControls();
       renderMatrixInputs('row-labels-a', 'matrix-grid-a', sizes.opsARows, sizes.opsACols, false, null, 'Matriks A');
     }));
 
-    boxB.appendChild(createStepper('Baris', sizes.opsBRows, 1, 6, 'Baris B', function (d) {
-      sizes.opsBRows = Math.min(6, Math.max(1, sizes.opsBRows + d));
+    boxB.appendChild(createStepper('Baris', sizes.opsBRows, 1, 9, 'Baris B', function (d) {
+      sizes.opsBRows = Math.min(9, Math.max(1, sizes.opsBRows + d));
       renderSizeControls();
       renderMatrixInputs('row-labels-b', 'matrix-grid-b', sizes.opsBRows, sizes.opsBCols, false, null, 'Matriks B');
     }));
-    boxB.appendChild(createStepper('Kolom', sizes.opsBCols, 1, 6, 'Kolom B', function (d) {
-      sizes.opsBCols = Math.min(6, Math.max(1, sizes.opsBCols + d));
+    boxB.appendChild(createStepper('Kolom', sizes.opsBCols, 1, 9, 'Kolom B', function (d) {
+      sizes.opsBCols = Math.min(9, Math.max(1, sizes.opsBCols + d));
       renderSizeControls();
       renderMatrixInputs('row-labels-b', 'matrix-grid-b', sizes.opsBRows, sizes.opsBCols, false, null, 'Matriks B');
     }));
@@ -194,25 +194,25 @@ function renderSizeControls() {
   box.innerHTML = '';
 
   if (activeTab === 'rref') {
-    box.appendChild(createStepper('Baris', sizes.rrefRows, 1, 6, 'Baris', function (d) {
-      sizes.rrefRows = Math.min(6, Math.max(1, sizes.rrefRows + d));
+    box.appendChild(createStepper('Baris', sizes.rrefRows, 1, 9, 'Baris', function (d) {
+      sizes.rrefRows = Math.min(9, Math.max(1, sizes.rrefRows + d));
       renderSizeControls();
       syncMatrixViews();
     }));
-    box.appendChild(createStepper('Kolom', sizes.rrefCols, 1, 6, 'Kolom', function (d) {
-      sizes.rrefCols = Math.min(6, Math.max(1, sizes.rrefCols + d));
+    box.appendChild(createStepper('Kolom', sizes.rrefCols, 1, 9, 'Kolom', function (d) {
+      sizes.rrefCols = Math.min(9, Math.max(1, sizes.rrefCols + d));
       renderSizeControls();
       syncMatrixViews();
     }));
   } else if (activeTab === 'det') {
-    box.appendChild(createStepper('Ordo', sizes.detOrder, 1, 6, 'Ordo', function (d) {
-      sizes.detOrder = Math.min(6, Math.max(1, sizes.detOrder + d));
+    box.appendChild(createStepper('Ordo', sizes.detOrder, 1, 9, 'Ordo', function (d) {
+      sizes.detOrder = Math.min(9, Math.max(1, sizes.detOrder + d));
       renderSizeControls();
       syncMatrixViews();
     }));
   } else if (activeTab === 'inv') {
-    box.appendChild(createStepper('Ordo', sizes.invOrder, 1, 6, 'Ordo', function (d) {
-      sizes.invOrder = Math.min(6, Math.max(1, sizes.invOrder + d));
+    box.appendChild(createStepper('Ordo', sizes.invOrder, 1, 9, 'Ordo', function (d) {
+      sizes.invOrder = Math.min(9, Math.max(1, sizes.invOrder + d));
       renderSizeControls();
       syncMatrixViews();
     }));
