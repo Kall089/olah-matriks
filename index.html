@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator Aljabar Linear</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <span class="brand-name">Kalkulator Aljabar Linear</span>
+        <span class="brand-course">Operasi Baris Elementer · Matriks · SPL</span>
+      </div>
+    </header>
+
+    <main class="container page-wrap">
+      <nav class="module-tabs" aria-label="Pilih perhitungan">
+        <button type="button" class="tab-card is-active" data-module="rref">
+          <strong>Reduksi matriks</strong>
+          <span>Proses OBE sampai menjadi MEBT</span>
+        </button>
+
+        <button type="button" class="tab-card" data-module="det">
+          <strong>Determinan</strong>
+          <span>Menggunakan eliminasi Gauss</span>
+        </button>
+
+        <button type="button" class="tab-card" data-module="inv">
+          <strong>Invers matriks</strong>
+          <span>Menggunakan metode [A | I]</span>
+        </button>
+
+        <button type="button" class="tab-card" data-module="spl">
+          <strong>Sistem persamaan linear</strong>
+          <span>Hingga 4 persamaan, 5 variabel</span>
+        </button>
+      </nav>
+
+      <section class="card workspace-card">
+        <h1 id="module-title" class="panel-title">Reduksi matriks (MEBT)</h1>
+
+        <div id="controls" class="controls-row"></div>
+
+        <div class="matrix-scroll">
+          <div id="matrix-grid" class="matrix-frame"></div>
+        </div>
+
+        <p class="helper-text">
+          Boleh bilangan bulat, desimal (2,5), atau pecahan (3/4). Kotak kosong bernilai 0.
+        </p>
+
+        <div class="actions-row">
+          <button type="button" id="btn-calc" class="btn-primary">Hitung</button>
+          <button type="button" id="btn-example" class="btn-outline">Isi contoh</button>
+          <button type="button" id="btn-reset" class="btn-soft">Reset</button>
+        </div>
+      </section>
+
+      <section id="result" class="card result-card">
+        <p class="empty-text">Isi matriks lalu tekan Hitung.</p>
+      </section>
+
+      <section class="card about-card">
+        <h2 class="about-title">Tentang aplikasi</h2>
+        <p class="about-text">
+          Proyek akhir Aljabar Linear oleh Muhammad Haikal Muzhoffar (140810250082) yang menggunakan algoritma sendiri tanpa bantuan library.
+        </p>
+      </section>
+    </main>
+
+    <script src="js/matrix.js"></script>
+    <script src="js/mebt.js"></script>
+    <script src="js/determinant.js"></script>
+    <script src="js/inverse.js"></script>
+    <script src="js/linear-system.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
