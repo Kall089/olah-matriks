@@ -21,7 +21,7 @@ function calculateDeterminant(A) {
     if (p !== c) {
       swapRows(M, c, p);
       tanda = -tanda;
-      saveStep(steps, 'R' + (c + 1) + ' ↔ R' + (p + 1) + ' (tanda determinan berubah)', M, c, c);
+      saveStep(steps, 'B' + (c + 1) + ' ↔ B' + (p + 1) + ' (tanda determinan berubah)', M, c, c);
     }
 
     // Nolkan elemen di bawah diagonal.
@@ -32,7 +32,7 @@ function calculateDeterminant(A) {
 
       let k = neg(div(M[i][c], M[c][c]));
       addMultipleRow(M, i, c, k);
-      saveStep(steps, formatCoefRow(k, c) + ' + R' + (i + 1), M, i, c);
+      saveStep(steps, formatCoefRow(k, c) + ' + B' + (i + 1), M, i, c);
     }
   }
 

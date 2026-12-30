@@ -295,6 +295,62 @@ input:focus-visible {
   color: #1f1a16;
 }
 
+.is-hidden {
+  display: none !important;
+}
+
+.op-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px;
+  background-color: #f4f1ed;
+  border: 1px solid #e7e1db;
+  border-radius: 10px;
+}
+
+.op-btn {
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5f554c;
+  background-color: transparent;
+  border: none;
+  border-radius: 7px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.op-btn:hover:not(.is-active) {
+  color: #1f1a16;
+}
+
+.op-btn.is-active {
+  color: #c2410c;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(31, 26, 22, 0.08);
+}
+
+.dual-matrices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.input-matrix-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.op-symbol {
+  font-size: 24px;
+  font-weight: 700;
+  color: #c2410c;
+  padding-top: 22px;
+}
+
 .matrix-scroll {
   overflow-x: auto;
   padding: 4px 0;

@@ -26,6 +26,9 @@
         <nav class="side-nav" aria-label="Menu perhitungan">
           <div class="nav-group">
             <p class="nav-heading">Matriks</p>
+            <button type="button" class="nav-item" data-module="ops">
+              <span class="nav-label">Operasi Matriks</span>
+            </button>
             <button type="button" class="nav-item is-active" data-module="rref">
               <span class="nav-label">Reduksi Matriks (MEBT)</span>
             </button>
@@ -68,12 +71,34 @@
             </div>
           </div>
 
+          <div id="op-tabs" class="op-tabs is-hidden" role="group" aria-label="Pilih operasi matriks">
+            <button type="button" class="op-btn is-active" data-op="add">A + B</button>
+            <button type="button" class="op-btn" data-op="sub">A − B</button>
+            <button type="button" class="op-btn" data-op="mul">A × B</button>
+            <button type="button" class="op-btn" data-op="trans">Transpos Aᵀ</button>
+          </div>
+
           <div id="controls" class="size-bar"></div>
 
           <div class="matrix-scroll">
-            <div id="matrix-area" class="matrix-area">
-              <div id="row-labels" class="row-labels" aria-hidden="true"></div>
-              <div id="matrix-grid" class="matrix-frame"></div>
+            <div class="dual-matrices">
+              <div class="input-matrix-wrap">
+                <span id="label-a" class="matrix-label is-hidden">Matriks A</span>
+                <div id="matrix-area" class="matrix-area">
+                  <div id="row-labels" class="row-labels" aria-hidden="true"></div>
+                  <div id="matrix-grid" class="matrix-frame"></div>
+                </div>
+              </div>
+
+              <span id="op-symbol" class="op-symbol is-hidden" aria-hidden="true">+</span>
+
+              <div id="matrix-b-wrap" class="input-matrix-wrap is-hidden">
+                <span class="matrix-label">Matriks B</span>
+                <div class="matrix-area">
+                  <div id="row-labels-b" class="row-labels" aria-hidden="true"></div>
+                  <div id="matrix-grid-b" class="matrix-frame"></div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -93,6 +118,7 @@
     </div>
 
     <script src="js/matrix.js"></script>
+    <script src="js/operations.js"></script>
     <script src="js/mebt.js"></script>
     <script src="js/determinant.js"></script>
     <script src="js/inverse.js"></script>

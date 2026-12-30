@@ -1,8 +1,12 @@
 let currentModule = 'rref';
+let currentOp = 'add';
 let stepFormat = 'fraction';
 let lastResult = null;
 
 let dims = {
+  opsRows: 2,
+  opsCols: 2,
+  opsColsB: 2,
   rrefRows: 3,
   rrefCols: 4,
   detOrder: 3,
@@ -12,6 +16,11 @@ let dims = {
 };
 
 const MODULE_INFO = {
+  ops: {
+    title: 'Operasi Matriks',
+    desc: 'Lakukan penjumlahan, pengurangan, perkalian, dan transpos matriks dengan hasil pecahan eksak.',
+    inputTitle: 'Input matriks'
+  },
   rref: {
     title: 'Reduksi Matriks (MEBT)',
     desc: 'Reduksi matriks menggunakan Operasi Baris Elementer hingga menjadi bentuk eselon baris tereduksi.',
@@ -34,7 +43,30 @@ const MODULE_INFO = {
   }
 };
 
+const OP_SYMBOLS = {
+  add: '+',
+  sub: '−',
+  mul: '×'
+};
+
 const EXAMPLES = {
+  opsA: [
+    ['2', '1'],
+    ['-1', '4']
+  ],
+  opsB: [
+    ['3', '-2'],
+    ['5', '1']
+  ],
+  opsMulA: [
+    ['1', '2', '0'],
+    ['-1', '3', '2']
+  ],
+  opsMulB: [
+    ['2', '1'],
+    ['0', '-1'],
+    ['3', '4']
+  ],
   rref: [
     ['0', '3', '-1', '5'],
     ['2', '1', '1', '7'],
@@ -62,6 +94,9 @@ function getElement(id) {
 }
 
 function getCurrentSize() {
+  if (currentModule === 'ops') {
+    return { rows: dims.opsRows, cols: dims.opsCols, aug: false };
+  }
   if (currentModule === 'rref') {
     return { rows: dims.rrefRows, cols: dims.rrefCols, aug: false };
   }
@@ -117,47 +152,66 @@ function buildControls() {
   let box = getElement('controls');
   box.innerHTML = '';
 
-  if (currentModule === 'rref') {
+  if (currentModule === 'ops') {
+    let lblRows = currentOp === 'mul' ? 'Baris A' : 'Baris';
+    let lblCols = currentOp === 'mul' ? 'Kolom A / Baris B' : 'Kolom';
+    box.appendChild(makeStepper(lblRows, dims.opsRows, 1, 6, function (d) {
+      dims.opsRows = Math.min(6, Math.max(1, dims.opsRows + d));
+      buildControls();
+      refreshGrids();
+    }));
+    box.appendChild(makeStepper(lblCols, dims.opsCols, 1, 6, function (d) {
+      dims.opsCols = Math.min(6, Math.max(1, dims.opsCols + d));
+      buildControls();
+      refreshGrids();
+    }));
+    if (currentOp === 'mul') {
+      box.appendChild(makeStepper('Kolom B', dims.opsColsB, 1, 6, function (d) {
+        dims.opsColsB = Math.min(6, Math.max(1, dims.opsColsB + d));
+        buildControls();
+        refreshGrids();
+      }));
+    }
+  } else if (currentModule === 'rref') {
     box.appendChild(makeStepper('Baris', dims.rrefRows, 1, 8, function (d) {
       dims.rrefRows = Math.min(8, Math.max(1, dims.rrefRows + d));
       buildControls();
-      buildGrid(dims.rrefRows, dims.rrefCols, false);
+      refreshGrids();
     }));
     box.appendChild(makeStepper('Kolom', dims.rrefCols, 1, 8, function (d) {
       dims.rrefCols = Math.min(8, Math.max(1, dims.rrefCols + d));
       buildControls();
-      buildGrid(dims.rrefRows, dims.rrefCols, false);
+      refreshGrids();
     }));
   } else if (currentModule === 'det') {
     box.appendChild(makeStepper('Ordo', dims.detOrder, 1, 8, function (d) {
       dims.detOrder = Math.min(8, Math.max(1, dims.detOrder + d));
       buildControls();
-      buildGrid(dims.detOrder, dims.detOrder, false);
+      refreshGrids();
     }));
   } else if (currentModule === 'inv') {
     box.appendChild(makeStepper('Ordo', dims.invOrder, 1, 8, function (d) {
       dims.invOrder = Math.min(8, Math.max(1, dims.invOrder + d));
       buildControls();
-      buildGrid(dims.invOrder, dims.invOrder, false);
+      refreshGrids();
     }));
   } else {
     box.appendChild(makeStepper('Persamaan', dims.splEqs, 1, 4, function (d) {
       dims.splEqs = Math.min(4, Math.max(1, dims.splEqs + d));
       buildControls();
-      buildGrid(dims.splEqs, dims.splVars + 1, true);
+      refreshGrids();
     }));
     box.appendChild(makeStepper('Variabel', dims.splVars, 1, 5, function (d) {
       dims.splVars = Math.min(5, Math.max(1, dims.splVars + d));
       buildControls();
-      buildGrid(dims.splEqs, dims.splVars + 1, true);
+      refreshGrids();
     }));
   }
 }
 
-// Membuat kotak input matriks sesuai ukuran, dengan nilai awal 0.
-function buildGrid(rows, cols, isAugmented, data) {
-  let labels = getElement('row-labels');
-  let grid = getElement('matrix-grid');
+function buildOneGrid(labelsId, gridId, rows, cols, isAugmented, data, prefix) {
+  let labels = getElement(labelsId);
+  let grid = getElement(gridId);
   labels.innerHTML = '';
   grid.innerHTML = '';
 
@@ -174,7 +228,7 @@ function buildGrid(rows, cols, isAugmented, data) {
   for (let i = 0; i < rows; i++) {
     let rLabel = document.createElement('span');
     rLabel.className = 'row-label';
-    rLabel.textContent = 'R' + (i + 1);
+    rLabel.textContent = 'B' + (i + 1);
     labels.appendChild(rLabel);
 
     for (let j = 0; j < cols; j++) {
@@ -191,7 +245,7 @@ function buildGrid(rows, cols, isAugmented, data) {
       if (isColB) {
         inp.className = 'col-b';
       }
-      inp.setAttribute('aria-label', 'Baris ' + (i + 1) + ' kolom ' + (j + 1));
+      inp.setAttribute('aria-label', prefix + ' baris ' + (i + 1) + ' kolom ' + (j + 1));
       inp.onfocus = function () {
         this.select();
       };
@@ -200,9 +254,33 @@ function buildGrid(rows, cols, isAugmented, data) {
   }
 }
 
-// Membaca seluruh isi kotak input menjadi matriks objek pecahan.
-function readMatrix() {
-  let grid = getElement('matrix-grid');
+// Menampilkan satu atau dua grid matriks sesuai modul dan operasi aktif.
+function refreshGrids(dataA, dataB) {
+  let showOps = currentModule === 'ops';
+  let needB = showOps && currentOp !== 'trans';
+
+  getElement('op-tabs').classList.toggle('is-hidden', !showOps);
+  getElement('label-a').classList.toggle('is-hidden', !showOps);
+  getElement('op-symbol').classList.toggle('is-hidden', !needB);
+  getElement('matrix-b-wrap').classList.toggle('is-hidden', !needB);
+
+  if (needB) {
+    getElement('op-symbol').textContent = OP_SYMBOLS[currentOp];
+  }
+
+  let size = getCurrentSize();
+  buildOneGrid('row-labels', 'matrix-grid', size.rows, size.cols, size.aug, dataA, 'Matriks A');
+
+  if (needB) {
+    let bRows = currentOp === 'mul' ? dims.opsCols : dims.opsRows;
+    let bCols = currentOp === 'mul' ? dims.opsColsB : dims.opsCols;
+    buildOneGrid('row-labels-b', 'matrix-grid-b', bRows, bCols, false, dataB, 'Matriks B');
+  }
+}
+
+// Membaca isi satu kotak grid matriks menjadi array objek pecahan.
+function readOneMatrix(gridId, name) {
+  let grid = getElement(gridId);
   let rows = Number(grid.dataset.rows);
   let cols = Number(grid.dataset.cols);
   let inputs = grid.querySelectorAll('input');
@@ -214,7 +292,7 @@ function readMatrix() {
       let raw = inputs[i * cols + j].value;
       let val = parseFraction(raw);
       if (val === null) {
-        throw new Error('Input pada baris ' + (i + 1) + ', kolom ' + (j + 1) + ' tidak valid.');
+        throw new Error('Input ' + name + ' baris ' + (i + 1) + ', kolom ' + (j + 1) + ' tidak valid.');
       }
       row.push(val);
     }
@@ -301,10 +379,24 @@ function formatSolutionLine(entry) {
 // Tombol Hitung: baca input, jalankan algoritma, tampilkan hasil.
 function calculate() {
   try {
-    let A = readMatrix();
+    let A = readOneMatrix('matrix-grid', 'matriks A');
+    let B = null;
     let hasil;
 
-    if (currentModule === 'rref') {
+    if (currentModule === 'ops') {
+      if (currentOp === 'add') {
+        B = readOneMatrix('matrix-grid-b', 'matriks B');
+        hasil = { op: 'add', matrix: addMatrices(A, B) };
+      } else if (currentOp === 'sub') {
+        B = readOneMatrix('matrix-grid-b', 'matriks B');
+        hasil = { op: 'sub', matrix: subtractMatrices(A, B) };
+      } else if (currentOp === 'mul') {
+        B = readOneMatrix('matrix-grid-b', 'matriks B');
+        hasil = { op: 'mul', matrix: multiplyMatrices(A, B) };
+      } else {
+        hasil = { op: 'trans', matrix: transposeMatrix(A) };
+      }
+    } else if (currentModule === 'rref') {
       hasil = calculateMEBT(A);
     } else if (currentModule === 'det') {
       hasil = calculateDeterminant(A);
@@ -319,7 +411,7 @@ function calculate() {
       hasil = solveLinearSystem(A, b);
     }
 
-    lastResult = { module: currentModule, A: A, hasil: hasil };
+    lastResult = { module: currentModule, A: A, B: B, hasil: hasil };
     render();
   } catch (error) {
     lastResult = null;
@@ -340,10 +432,27 @@ function render() {
 
   let mod = lastResult.module;
   let A = lastResult.A;
+  let B = lastResult.B;
   let h = lastResult.hasil;
   let html = '';
 
-  if (mod === 'rref') {
+  if (mod === 'ops') {
+    if (h.op === 'trans') {
+      html =
+        '<div class="result-matrices">' +
+        matrixBlockHtml('Matriks A', A) +
+        matrixBlockHtml('Transpos Aᵀ', h.matrix) +
+        '</div>';
+    } else {
+      let labelHasil = h.op === 'add' ? 'Hasil A + B' : (h.op === 'sub' ? 'Hasil A − B' : 'Hasil A × B');
+      html =
+        '<div class="result-matrices">' +
+        matrixBlockHtml('Matriks A', A) +
+        matrixBlockHtml('Matriks B', B) +
+        matrixBlockHtml(labelHasil, h.matrix) +
+        '</div>';
+    }
+  } else if (mod === 'rref') {
     html =
       '<div class="result-matrices">' +
       matrixBlockHtml('Matriks awal', A) +
@@ -429,12 +538,46 @@ function switchModule(mod) {
   }
 
   buildControls();
-  let size = getCurrentSize();
-  buildGrid(size.rows, size.cols, size.aug);
+  refreshGrids();
+  render();
+}
+
+function switchOp(op) {
+  currentOp = op;
+  lastResult = null;
+
+  let btns = document.querySelectorAll('.op-btn');
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('is-active', btns[i].dataset.op === op);
+  }
+
+  buildControls();
+  refreshGrids();
   render();
 }
 
 function fillExample() {
+  if (currentModule === 'ops') {
+    if (currentOp === 'mul') {
+      dims.opsRows = 2;
+      dims.opsCols = 3;
+      dims.opsColsB = 2;
+      buildControls();
+      refreshGrids(EXAMPLES.opsMulA, EXAMPLES.opsMulB);
+    } else if (currentOp === 'trans') {
+      dims.opsRows = 2;
+      dims.opsCols = 3;
+      buildControls();
+      refreshGrids(EXAMPLES.opsMulA);
+    } else {
+      dims.opsRows = 2;
+      dims.opsCols = 2;
+      buildControls();
+      refreshGrids(EXAMPLES.opsA, EXAMPLES.opsB);
+    }
+    return;
+  }
+
   let data = EXAMPLES[currentModule];
   if (currentModule === 'rref') {
     dims.rrefRows = 3;
@@ -448,13 +591,11 @@ function fillExample() {
     dims.splVars = 3;
   }
   buildControls();
-  let size = getCurrentSize();
-  buildGrid(size.rows, size.cols, size.aug, data);
+  refreshGrids(data);
 }
 
 function resetGrid() {
-  let size = getCurrentSize();
-  buildGrid(size.rows, size.cols, size.aug);
+  refreshGrids();
   lastResult = null;
   render();
 }
@@ -464,6 +605,13 @@ function init() {
   for (let i = 0; i < navs.length; i++) {
     navs[i].onclick = function () {
       switchModule(this.dataset.module);
+    };
+  }
+
+  let opBtns = document.querySelectorAll('.op-btn');
+  for (let i = 0; i < opBtns.length; i++) {
+    opBtns[i].onclick = function () {
+      switchOp(this.dataset.op);
     };
   }
 
