@@ -1,11 +1,12 @@
 let currentModule = 'rref';
+let currentOp = 'add';
 let stepFormat = 'fraction';
 let lastResult = null;
 
 let dims = {
   opsARows: 2,
-  opsACols: 3,
-  opsBRows: 3,
+  opsACols: 2,
+  opsBRows: 2,
   opsBCols: 2,
   rrefRows: 3,
   rrefCols: 4,
@@ -43,15 +44,42 @@ const MODULE_INFO = {
   }
 };
 
+const OP_BTN_LABELS = {
+  add: 'Hitung A + B',
+  sub: 'Hitung A − B',
+  mul: 'Hitung A × B',
+  trans: 'Hitung Transpos Aᵀ'
+};
+
 const EXAMPLES = {
-  opsA: [
+  opsAddA: [
+    ['2', '-1'],
+    ['3', '4']
+  ],
+  opsAddB: [
+    ['1', '5'],
+    ['-2', '1']
+  ],
+  opsSubA: [
+    ['6', '2'],
+    ['-1', '5']
+  ],
+  opsSubB: [
+    ['2', '4'],
+    ['3', '-1']
+  ],
+  opsMulA: [
     ['2', '-1', '3'],
     ['1', '4', '0']
   ],
-  opsB: [
+  opsMulB: [
     ['1', '2'],
     ['3', '-1'],
     ['0', '2']
+  ],
+  opsTransA: [
+    ['2', '-1', '3'],
+    ['1', '4', '0']
   ],
   rref: [
     ['0', '3', '-1', '5'],
@@ -250,18 +278,25 @@ function buildOneGrid(labelsId, gridId, rows, cols, isAugmented, data, prefix) {
 // Menampilkan tampilan tunggal atau dua kartu Matriks A & B sesuai modul aktif.
 function refreshGrids(dataA, dataB) {
   let isOps = currentModule === 'ops';
+  let isTrans = isOps && currentOp === 'trans';
 
+  getElement('op-tabs').classList.toggle('is-hidden', !isOps);
   getElement('controls').classList.toggle('is-hidden', isOps);
   getElement('single-matrix-wrap').classList.toggle('is-hidden', isOps);
-  getElement('calc-row').classList.toggle('is-hidden', isOps);
 
   getElement('ops-cards').classList.toggle('is-hidden', !isOps);
-  getElement('ops-actions').classList.toggle('is-hidden', !isOps);
+  getElement('ops-cards').classList.toggle('is-single', isTrans);
+  getElement('ops-card-b').classList.toggle('is-hidden', isTrans);
 
   if (isOps) {
+    getElement('btn-calc').textContent = OP_BTN_LABELS[currentOp];
+    getElement('input-title').textContent = isTrans ? 'Matriks A' : 'Matriks A & B';
     buildOneGrid('row-labels-a', 'matrix-grid-a', dims.opsARows, dims.opsACols, false, dataA, 'Matriks A');
-    buildOneGrid('row-labels-b', 'matrix-grid-b', dims.opsBRows, dims.opsBCols, false, dataB, 'Matriks B');
+    if (!isTrans) {
+      buildOneGrid('row-labels-b', 'matrix-grid-b', dims.opsBRows, dims.opsBCols, false, dataB, 'Matriks B');
+    }
   } else {
+    getElement('btn-calc').textContent = 'Hitung';
     let size = getCurrentSize();
     buildOneGrid('row-labels', 'matrix-grid', size.rows, size.cols, size.aug, dataA, 'Matriks');
   }
@@ -374,42 +409,35 @@ function showError(message) {
   getElement('result').appendChild(pesan);
 }
 
-// Menjalankan operasi dasar matriks dari salah satu tombol operasi.
-function runOperation(op) {
-  try {
-    let A = readOneMatrix('matrix-grid-a', 'matriks A');
-    let B = null;
-    let res;
-
-    if (op === 'transA') {
-      res = transposeMatrix(A);
-    } else if (op === 'transB') {
-      B = readOneMatrix('matrix-grid-b', 'matriks B');
-      res = transposeMatrix(B);
-    } else {
-      B = readOneMatrix('matrix-grid-b', 'matriks B');
-      if (op === 'add') {
-        res = addMatrices(A, B);
-      } else if (op === 'sub') {
-        res = subtractMatrices(A, B);
-      } else {
-        if (A[0].length !== B.length) {
-          throw new Error('Untuk A × B, jumlah kolom A (' + A[0].length + ') harus sama dengan jumlah baris B (' + B.length + ').');
-        }
-        res = multiplyMatrices(A, B);
-      }
-    }
-
-    lastResult = { module: 'ops', A: A, B: B, hasil: { op: op, matrix: res } };
-    render();
-  } catch (error) {
-    showError(error.message);
-  }
-}
-
 // Tombol Hitung: baca input, jalankan algoritma, tampilkan hasil.
 function calculate() {
   try {
+    if (currentModule === 'ops') {
+      let A = readOneMatrix('matrix-grid-a', 'matriks A');
+      let B = null;
+      let res;
+
+      if (currentOp === 'trans') {
+        res = transposeMatrix(A);
+      } else {
+        B = readOneMatrix('matrix-grid-b', 'matriks B');
+        if (currentOp === 'add') {
+          res = addMatrices(A, B);
+        } else if (currentOp === 'sub') {
+          res = subtractMatrices(A, B);
+        } else {
+          if (A[0].length !== B.length) {
+            throw new Error('Untuk A × B, jumlah kolom A (' + A[0].length + ') harus sama dengan jumlah baris B (' + B.length + ').');
+          }
+          res = multiplyMatrices(A, B);
+        }
+      }
+
+      lastResult = { module: 'ops', A: A, B: B, hasil: { op: currentOp, matrix: res } };
+      render();
+      return;
+    }
+
     let A = readOneMatrix('matrix-grid', 'matriks');
     let hasil;
 
@@ -451,21 +479,13 @@ function render() {
   if (mod === 'ops') {
     let r = h.matrix.length;
     let c = h.matrix[0].length;
-    if (h.op === 'transA') {
+    if (h.op === 'trans') {
       html =
         '<h2 class="result-heading">Transpos Aᵀ (' + r + ' × ' + c + ')</h2>' +
         '<div class="result-matrices">' +
         matrixBlockHtml('Matriks A', A) +
         '<span class="result-eq-symbol">→</span>' +
         matrixBlockHtml('Aᵀ', h.matrix) +
-        '</div>';
-    } else if (h.op === 'transB') {
-      html =
-        '<h2 class="result-heading">Transpos Bᵀ (' + r + ' × ' + c + ')</h2>' +
-        '<div class="result-matrices">' +
-        matrixBlockHtml('Matriks B', B) +
-        '<span class="result-eq-symbol">→</span>' +
-        matrixBlockHtml('Bᵀ', h.matrix) +
         '</div>';
     } else {
       let sym = h.op === 'add' ? '+' : (h.op === 'sub' ? '−' : '×');
@@ -570,14 +590,65 @@ function switchModule(mod) {
   render();
 }
 
-function fillExample() {
-  if (currentModule === 'ops') {
+function switchOp(op) {
+  currentOp = op;
+  lastResult = null;
+
+  let btns = document.querySelectorAll('.op-btn');
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('is-active', btns[i].dataset.op === op);
+  }
+
+  if (op === 'mul') {
     dims.opsARows = 2;
     dims.opsACols = 3;
     dims.opsBRows = 3;
     dims.opsBCols = 2;
-    buildControls();
-    refreshGrids(EXAMPLES.opsA, EXAMPLES.opsB);
+  } else if (op === 'trans') {
+    dims.opsARows = 2;
+    dims.opsACols = 3;
+  } else {
+    dims.opsARows = 2;
+    dims.opsACols = 2;
+    dims.opsBRows = 2;
+    dims.opsBCols = 2;
+  }
+
+  buildControls();
+  refreshGrids();
+  render();
+}
+
+// Menyesuaikan ukuran dan isi contoh sesuai modul dan operasi yang sedang aktif.
+function fillExample() {
+  if (currentModule === 'ops') {
+    if (currentOp === 'add') {
+      dims.opsARows = 2;
+      dims.opsACols = 2;
+      dims.opsBRows = 2;
+      dims.opsBCols = 2;
+      buildControls();
+      refreshGrids(EXAMPLES.opsAddA, EXAMPLES.opsAddB);
+    } else if (currentOp === 'sub') {
+      dims.opsARows = 2;
+      dims.opsACols = 2;
+      dims.opsBRows = 2;
+      dims.opsBCols = 2;
+      buildControls();
+      refreshGrids(EXAMPLES.opsSubA, EXAMPLES.opsSubB);
+    } else if (currentOp === 'mul') {
+      dims.opsARows = 2;
+      dims.opsACols = 3;
+      dims.opsBRows = 3;
+      dims.opsBCols = 2;
+      buildControls();
+      refreshGrids(EXAMPLES.opsMulA, EXAMPLES.opsMulB);
+    } else {
+      dims.opsARows = 2;
+      dims.opsACols = 3;
+      buildControls();
+      refreshGrids(EXAMPLES.opsTransA);
+    }
     return;
   }
 
@@ -611,10 +682,10 @@ function init() {
     };
   }
 
-  let opBtns = document.querySelectorAll('[data-op]');
+  let opBtns = document.querySelectorAll('.op-btn');
   for (let i = 0; i < opBtns.length; i++) {
     opBtns[i].onclick = function () {
-      runOperation(this.dataset.op);
+      switchOp(this.dataset.op);
     };
   }
 

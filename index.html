@@ -71,6 +71,13 @@
             </div>
           </div>
 
+          <div id="op-tabs" class="op-tabs is-hidden" role="group" aria-label="Pilih operasi matriks">
+            <button type="button" class="op-btn is-active" data-op="add">Penjumlahan (A + B)</button>
+            <button type="button" class="op-btn" data-op="sub">Pengurangan (A − B)</button>
+            <button type="button" class="op-btn" data-op="mul">Perkalian (A × B)</button>
+            <button type="button" class="op-btn" data-op="trans">Transpos (Aᵀ)</button>
+          </div>
+
           <div id="controls" class="size-bar"></div>
 
           <div class="matrix-scroll">
@@ -93,7 +100,7 @@
                 </div>
               </div>
 
-              <div class="sub-card">
+              <div id="ops-card-b" class="sub-card">
                 <div class="sub-card-head">
                   <h3 class="sub-card-title">Matriks B</h3>
                   <div id="ops-controls-b" class="sub-controls"></div>
@@ -114,14 +121,6 @@
 
           <div id="calc-row" class="calc-row">
             <button type="button" id="btn-calc" class="btn-primary">Hitung</button>
-          </div>
-
-          <div id="ops-actions" class="calc-row is-hidden">
-            <button type="button" class="btn-primary" data-op="add">A + B</button>
-            <button type="button" class="btn-primary" data-op="sub">A − B</button>
-            <button type="button" class="btn-primary" data-op="mul">A × B</button>
-            <button type="button" class="btn-outline" data-op="transA">Transpos Aᵀ</button>
-            <button type="button" class="btn-outline" data-op="transB">Transpos Bᵀ</button>
           </div>
         </section>
 
