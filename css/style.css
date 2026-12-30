@@ -343,7 +343,31 @@ input:focus-visible {
   border: 1px dashed #ddd5cd;
   border-radius: 10px;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
+}
+
+.sub-card .matrix-area {
+  gap: 8px;
+}
+
+.sub-card .matrix-frame {
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.sub-card .matrix-frame input {
+  width: 56px;
+  height: 40px;
+  font-size: 14px;
+}
+
+.sub-card .row-labels {
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.sub-card .row-label {
+  height: 40px;
 }
 
 .btn-outline {
