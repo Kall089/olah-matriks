@@ -94,6 +94,10 @@ input:focus-visible {
 }
 
 .sidebar {
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
   width: 248px;
   flex-shrink: 0;
   display: flex;
@@ -698,6 +702,9 @@ input:focus-visible {
   }
 
   .sidebar {
+    position: static;
+    height: auto;
+    overflow-y: visible;
     width: 100%;
     padding: 12px 16px;
     border-right: none;
