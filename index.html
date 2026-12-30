@@ -71,32 +71,38 @@
             </div>
           </div>
 
-          <div id="op-tabs" class="op-tabs is-hidden" role="group" aria-label="Pilih operasi matriks">
-            <button type="button" class="op-btn is-active" data-op="add">A + B</button>
-            <button type="button" class="op-btn" data-op="sub">A − B</button>
-            <button type="button" class="op-btn" data-op="mul">A × B</button>
-            <button type="button" class="op-btn" data-op="trans">Transpos Aᵀ</button>
-          </div>
-
           <div id="controls" class="size-bar"></div>
 
           <div class="matrix-scroll">
-            <div class="dual-matrices">
-              <div class="input-matrix-wrap">
-                <span id="label-a" class="matrix-label is-hidden">Matriks A</span>
-                <div id="matrix-area" class="matrix-area">
-                  <div id="row-labels" class="row-labels" aria-hidden="true"></div>
-                  <div id="matrix-grid" class="matrix-frame"></div>
+            <div id="single-matrix-wrap" class="matrix-area">
+              <div id="row-labels" class="row-labels" aria-hidden="true"></div>
+              <div id="matrix-grid" class="matrix-frame"></div>
+            </div>
+
+            <div id="ops-cards" class="ops-grid is-hidden">
+              <div class="sub-card">
+                <div class="sub-card-head">
+                  <h3 class="sub-card-title">Matriks A</h3>
+                  <div id="ops-controls-a" class="sub-controls"></div>
+                </div>
+                <div class="sub-canvas">
+                  <div class="matrix-area">
+                    <div id="row-labels-a" class="row-labels" aria-hidden="true"></div>
+                    <div id="matrix-grid-a" class="matrix-frame"></div>
+                  </div>
                 </div>
               </div>
 
-              <span id="op-symbol" class="op-symbol is-hidden" aria-hidden="true">+</span>
-
-              <div id="matrix-b-wrap" class="input-matrix-wrap is-hidden">
-                <span class="matrix-label">Matriks B</span>
-                <div class="matrix-area">
-                  <div id="row-labels-b" class="row-labels" aria-hidden="true"></div>
-                  <div id="matrix-grid-b" class="matrix-frame"></div>
+              <div class="sub-card">
+                <div class="sub-card-head">
+                  <h3 class="sub-card-title">Matriks B</h3>
+                  <div id="ops-controls-b" class="sub-controls"></div>
+                </div>
+                <div class="sub-canvas">
+                  <div class="matrix-area">
+                    <div id="row-labels-b" class="row-labels" aria-hidden="true"></div>
+                    <div id="matrix-grid-b" class="matrix-frame"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -106,8 +112,16 @@
             Boleh bilangan bulat, desimal (2,5), atau pecahan (3/4). Kotak kosong bernilai 0.
           </p>
 
-          <div class="calc-row">
+          <div id="calc-row" class="calc-row">
             <button type="button" id="btn-calc" class="btn-primary">Hitung</button>
+          </div>
+
+          <div id="ops-actions" class="calc-row is-hidden">
+            <button type="button" class="btn-primary" data-op="add">A + B</button>
+            <button type="button" class="btn-primary" data-op="sub">A − B</button>
+            <button type="button" class="btn-primary" data-op="mul">A × B</button>
+            <button type="button" class="btn-outline" data-op="transA">Transpos Aᵀ</button>
+            <button type="button" class="btn-outline" data-op="transB">Transpos Bᵀ</button>
           </div>
         </section>
 
